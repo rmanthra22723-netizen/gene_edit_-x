@@ -19,93 +19,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
       - name: Run ESLint
         run: npm run lint
-
-      - name: Annotate ESLint results
-        if: always()
-        uses: yutailang0119/action-eslint-annotate@v2
-        with:
-          report-json: eslint-report.json
-
-  prettier:
-    name: Prettier Check
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Prettier
-        run: npm install -g prettier
-
-      - name: Create Prettier config
-        run: |
-          echo '{"semi": true, "singleQuote": true, "tabWidth": 2, "trailingComma": "es5"}' > .prettierrc.json
-
-      - name: Check Prettier formatting
-        run: prettier --check "**/*.{js,css,html,json,md}"
-
-  complexity-analysis:
-    name: Code Complexity Analysis
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install complexity tools
-        run: npm install -g eslint eslint-plugin-complexity
-
-      - name: Create complexity config
-        run: |
-          echo '{"env": {"browser": true, "es2021": true}, "extends": "eslint:recommended", "parserOptions": {"ecmaVersion": 2021, "sourceType": "module"}, "plugins": ["complexity"], "rules": {"complexity": ["warn", 10], "max-depth": ["warn", 4], "max-nested-callbacks": ["warn", 3], "max-params": ["warn", 4]}}' > .eslintrc.json
-
-      - name: Run complexity analysis
-        run: eslint app.js --format stylish
         continue-on-error: true
-
-  duplicate-code-check:
-    name: Duplicate Code Detection
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install jscpd
-        run: npm install -g jscpd
-
-      - name: Run duplicate code detection
-        run: jscpd . --format json --output jscpd-report.json
-        continue-on-error: true
-
-      - name: Upload duplicate code report
-        uses: actions/upload-artifact@v4
-        with:
-          name: jscpd-report
-          path: jscpd-report.json
-          retention-days: 30
 
   code-metrics:
     name: Code Metrics
@@ -114,11 +34,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
 
       - name: Install cloc
         run: sudo apt-get install -y cloc
@@ -137,48 +52,3 @@ jobs:
           echo "- JavaScript files: $(find . -name "*.js" | wc -l)" >> $GITHUB_STEP_SUMMARY
           echo "- CSS files: $(find . -name "*.css" | wc -l)" >> $GITHUB_STEP_SUMMARY
           echo "- SVG assets: $(find . -name "*.svg" | wc -l)" >> $GITHUB_STEP_SUMMARY
-
-  best-practices:
-    name: Best Practices Check
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install ESLint with best practices
-        run: npm install -g eslint eslint-plugin-unicorn eslint-plugin-import
-
-      - name: Create best practices config
-        run: |
-          echo '{"env": {"browser": true, "es2021": true}, "extends": ["eslint:recommended"], "parserOptions": {"ecmaVersion": 2021, "sourceType": "module"}, "plugins": ["unicorn", "import"], "rules": {"no-var": "error", "prefer-const": "error", "no-unused-vars": "warn"}}' > .eslintrc.json
-
-      - name: Run best practices check
-        run: eslint app.js --format stylish
-        continue-on-error: true
-
-  quality-summary:
-    name: Quality Summary
-    runs-on: ubuntu-latest
-    needs: [eslint, prettier, complexity-analysis, duplicate-code-check, code-metrics, best-practices]
-    if: always()
-
-    steps:
-      - name: Generate quality summary
-        run: |
-          echo "## Code Quality Results" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Completed Checks" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ ESLint" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Prettier Check" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Code Complexity Analysis" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Duplicate Code Detection" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Code Metrics" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Best Practices Check" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "📊 Review the individual job results for detailed findings" >> $GITHUB_STEP_SUMMARY

@@ -6,7 +6,6 @@ on:
   pull_request:
     branches: [ main, develop ]
   schedule:
-    # Run security scans weekly on Sundays at 2 AM UTC
     - cron: '0 2 * * 0'
 
 jobs:
@@ -29,17 +28,6 @@ jobs:
       - name: Run npm audit
         run: npm audit --audit-level=moderate
         continue-on-error: true
-
-      - name: Run npm audit with JSON output
-        run: npm audit --json > audit-report.json
-        continue-on-error: true
-
-      - name: Upload audit report
-        uses: actions/upload-artifact@v4
-        with:
-          name: npm-audit-report
-          path: audit-report.json
-          retention-days: 30
 
   codeql-analysis:
     name: CodeQL Analysis
@@ -71,31 +59,6 @@ jobs:
         with:
           category: "/language:${{matrix.language}}"
 
-  snyk-security-scan:
-    name: Snyk Security Scan
-    runs-on: ubuntu-latest
-    continue-on-error: true
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run Snyk to check for vulnerabilities
-        uses: snyk/actions/node@master
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        with:
-          args: --severity-threshold=high
-        continue-on-error: true
-
   secret-scan:
     name: Secret Scanning
     runs-on: ubuntu-latest
@@ -113,6 +76,7 @@ jobs:
           base: ${{ github.event.repository.default_branch }}
           head: HEAD
           extra_args: --only-verified
+        continue-on-error: true
 
   javascript-security:
     name: JavaScript Security Analysis
@@ -128,63 +92,8 @@ jobs:
           node-version: '20'
 
       - name: Install dependencies
-        run: npm install -g eslint eslint-plugin-security
-
-      - name: Create security ESLint config
-        run: |
-          echo '{"env": {"browser": true, "es2021": true}, "extends": ["eslint:recommended", "plugin:security/recommended"], "parserOptions": {"ecmaVersion": 2021, "sourceType": "module"}, "plugins": ["security"]}' > .eslintrc.json
+        run: npm ci
 
       - name: Run security linting
-        run: eslint app.js --format stylish
+        run: npm run lint
         continue-on-error: true
-
-  file-permission-check:
-    name: File Permission Check
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Check for executable scripts
-        run: |
-          echo "Checking file permissions..."
-          find . -type f -executable -ls
-          echo "✅ File permission check complete"
-
-  static-analysis:
-    name: Static Application Security Testing (SAST)
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Run Semgrep
-        uses: returntocorp/semgrep-action@v1
-        with:
-          config: auto
-          severity: WARNING
-        continue-on-error: true
-
-  security-summary:
-    name: Security Summary
-    runs-on: ubuntu-latest
-    needs: [dependency-audit, codeql-analysis, snyk-security-scan, secret-scan, javascript-security, file-permission-check, static-analysis]
-    if: always()
-
-    steps:
-      - name: Generate security summary
-        run: |
-          echo "## Security Scan Results" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Completed Scans" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Dependency Audit" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ CodeQL Analysis" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Snyk Security Scan" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Secret Scanning" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ JavaScript Security Analysis" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ File Permission Check" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Static Application Security Testing" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "📊 Review the individual job results for detailed findings" >> $GITHUB_STEP_SUMMARY

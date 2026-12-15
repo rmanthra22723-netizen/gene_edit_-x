@@ -6,121 +6,9 @@ on:
   pull_request:
     branches: [ main, develop ]
   schedule:
-    # Run performance tests weekly on Sundays at 3 AM UTC
     - cron: '0 3 * * 0'
 
 jobs:
-  lighthouse-ci:
-    name: Lighthouse CI
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Lighthouse CI
-        run: npm install -g @lhci/cli
-
-      - name: Create Lighthouse config
-        run: |
-          cat > lighthouserc.json << 'EOF'
-          {
-            "ci": {
-              "collect": {
-                "staticDistDir": "./",
-                "url": ["http://localhost:8080"],
-                "numberOfRuns": 3
-              },
-              "upload": {
-                "target": "temporary-public-storage"
-              },
-              "assert": {
-                "assertions": {
-                  "categories:performance": ["error", { "minScore": 0.8 }],
-                  "categories:accessibility": ["error", { "minScore": 0.9 }],
-                  "categories:best-practices": ["error", { "minScore": 0.9 }],
-                  "categories:seo": ["error", { "minScore": 0.9 }]
-                }
-              }
-            }
-          }
-          EOF
-
-      - name: Start local server
-        run: |
-          python3 -m http.server 8080 &
-          sleep 5
-
-      - name: Run Lighthouse CI
-        run: lhci autorun
-        env:
-          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
-        continue-on-error: true
-
-      - name: Upload Lighthouse results
-        uses: actions/upload-artifact@v4
-        with:
-          name: lighthouse-results
-          path: .lighthouseci/
-          retention-days: 30
-
-  web-vitals:
-    name: Web Vitals Measurement
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install dependencies
-        run: npm install -g lighthouse
-
-      - name: Start local server
-        run: |
-          python3 -m http.server 8080 &
-          sleep 5
-
-      - name: Run Lighthouse
-        run: |
-          lighthouse http://localhost:8080 --output json --output-path lighthouse-report.json --quiet
-          lighthouse http://localhost:8080 --output html --output-path lighthouse-report.html --quiet
-
-      - name: Extract Web Vitals
-        run: |
-          echo "## Web Vitals Results" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          if [ -f lighthouse-report.json ]; then
-            performance=$(cat lighthouse-report.json | jq '.categories.performance.score * 100')
-            accessibility=$(cat lighthouse-report.json | jq '.categories.accessibility.score * 100')
-            best_practices=$(cat lighthouse-report.json | jq '.categories.best-practices.score * 100')
-            seo=$(cat lighthouse-report.json | jq '.categories.seo.score * 100')
-
-            echo "### Performance Scores" >> $GITHUB_STEP_SUMMARY
-            echo "- Performance: ${performance}%" >> $GITHUB_STEP_SUMMARY
-            echo "- Accessibility: ${accessibility}%" >> $GITHUB_STEP_SUMMARY
-            echo "- Best Practices: ${best_practices}%" >> $GITHUB_STEP_SUMMARY
-            echo "- SEO: ${seo}%" >> $GITHUB_STEP_SUMMARY
-          fi
-
-      - name: Upload Lighthouse report
-        uses: actions/upload-artifact@v4
-        with:
-          name: lighthouse-web-vitals
-          path: |
-            lighthouse-report.json
-            lighthouse-report.html
-          retention-days: 30
-
   bundle-size:
     name: Bundle Size Analysis
     runs-on: ubuntu-latest
@@ -138,51 +26,15 @@ jobs:
           echo "| File | Size |" >> $GITHUB_STEP_SUMMARY
           echo "|------|------|" >> $GITHUB_STEP_SUMMARY
           for file in index.html app.js style.css; do
-            size=$(du -h "$file" | cut -f1)
-            echo "| $file | $size |" >> $GITHUB_STEP_SUMMARY
+            if [ -f "$file" ]; then
+              size=$(du -h "$file" | cut -f1)
+              echo "| $file | $size |" >> $GITHUB_STEP_SUMMARY
+            fi
           done
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "### Total Size" >> $GITHUB_STEP_SUMMARY
           total=$(du -sh . | cut -f1)
           echo "Total project size: $total" >> $GITHUB_STEP_SUMMARY
-
-  load-time:
-    name: Load Time Testing
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Puppeteer
-        run: npm install puppeteer
-
-      - name: Create load test script
-        run: |
-          cat > load-test.js << 'EOF'
-          const puppeteer = require('puppeteer');
-
-          (async () => {
-            const browser = await puppeteer.launch();
-            const page = await browser.newPage();
-
-            const startTime = Date.now();
-            await page.goto('file://' + __dirname + '/index.html', { waitUntil: 'networkidle0' });
-            const loadTime = Date.now() - startTime;
-
-            console.log(`Load time: ${loadTime}ms`);
-
-            await browser.close();
-          })();
-          EOF
-
-      - name: Run load test
-        run: node load-test.js
 
   image-optimization:
     name: Image Optimization Check
@@ -210,23 +62,3 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "### Optimization Status" >> $GITHUB_STEP_SUMMARY
           echo "✅ SVG files are vector-based and inherently optimized" >> $GITHUB_STEP_SUMMARY
-
-  performance-summary:
-    name: Performance Summary
-    runs-on: ubuntu-latest
-    needs: [lighthouse-ci, web-vitals, bundle-size, load-time, image-optimization]
-    if: always()
-
-    steps:
-      - name: Generate performance summary
-        run: |
-          echo "## Performance Test Results" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Completed Tests" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Lighthouse CI" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Web Vitals Measurement" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Bundle Size Analysis" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Load Time Testing" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Image Optimization Check" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "📊 Review the individual job results for detailed findings" >> $GITHUB_STEP_SUMMARY

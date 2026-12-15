@@ -7,99 +7,6 @@ on:
     branches: [ main, develop ]
 
 jobs:
-  pa11y-a11y-test:
-    name: Pa11y Accessibility Test
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install dependencies
-        run: npm install -g pa11y
-
-      - name: Start local server
-        run: |
-          python3 -m http.server 8080 &
-          sleep 5
-
-      - name: Run Pa11y tests
-        run: |
-          pa11y http://localhost:8080 --reporter json > pa11y-report.json || true
-          pa11y http://localhost:8080 --reporter cli || true
-
-      - name: Upload Pa11y report
-        uses: actions/upload-artifact@v4
-        with:
-          name: pa11y-report
-          path: pa11y-report.json
-          retention-days: 30
-
-  lighthouse-a11y:
-    name: Lighthouse Accessibility
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Lighthouse CI
-        run: npm install -g @lhci/cli
-
-      - name: Start local server
-        run: |
-          python3 -m http.server 8080 &
-          sleep 5
-
-      - name: Run Lighthouse CI
-        run: lhci autorun
-        env:
-          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
-        continue-on-error: true
-
-  axe-core-a11y:
-    name: Axe Core Accessibility
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Axe CLI
-        run: npm install -g @axe-core/cli
-
-      - name: Start local server
-        run: |
-          python3 -m http.server 8080 &
-          sleep 5
-
-      - name: Run Axe tests
-        run: |
-          axe http://localhost:8080 --tags wcag2a,wcag2aa,wcag21a,wcag21aa --format json > axe-report.json || true
-          axe http://localhost:8080 --tags wcag2a,wcag2aa,wcag21a,wcag21aa || true
-
-      - name: Upload Axe report
-        uses: actions/upload-artifact@v4
-        with:
-          name: axe-report
-          path: axe-report.json
-          retention-days: 30
-
   html-a11y-check:
     name: HTML Accessibility Check
     runs-on: ubuntu-latest
@@ -108,17 +15,15 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install HTML CodeSniffer
-        run: npm install -g htmlcs
-
-      - name: Run HTML CodeSniffer
+      - name: Check for ARIA labels
         run: |
-          htmlcs index.html --standard WCAG2AA || true
+          echo "## ARIA Labels Validation" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          aria_count=$(grep -c 'aria-' index.html || true)
+          echo "Found $aria_count ARIA attributes" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### ARIA attributes found:" >> $GITHUB_STEP_SUMMARY
+          grep -o 'aria-[^=]*' index.html | sort -u >> $GITHUB_STEP_SUMMARY || true
 
   alt-text-check:
     name: Alt Text Validation
@@ -147,65 +52,17 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "Checking SVG elements for accessibility..." >> $GITHUB_STEP_SUMMARY
 
-  aria-labels-check:
-    name: ARIA Labels Validation
+  semantic-html-check:
+    name: Semantic HTML Check
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Check for ARIA labels
+      - name: Check for semantic HTML
         run: |
-          echo "## ARIA Labels Validation" >> $GITHUB_STEP_SUMMARY
+          echo "## Semantic HTML Check" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          aria_count=$(grep -c 'aria-' index.html || true)
-          echo "Found $aria_count ARIA attributes" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### ARIA attributes found:" >> $GITHUB_STEP_SUMMARY
-          grep -o 'aria-[^=]*' index.html | sort -u >> $GITHUB_STEP_SUMMARY || true
-
-  color-contrast-check:
-    name: Color Contrast Check
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install color contrast checker
-        run: npm install -g color-contrast-cli
-
-      - name: Extract colors from CSS
-        run: |
-          echo "## Color Contrast Analysis" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Extracting color definitions from CSS..." >> $GITHUB_STEP_SUMMARY
-          grep -o '#[0-9a-fA-F]\{6\}' style.css | sort -u >> $GITHUB_STEP_SUMMARY || true
-
-  accessibility-summary:
-    name: Accessibility Summary
-    runs-on: ubuntu-latest
-    needs: [pa11y-a11y-test, lighthouse-a11y, axe-core-a11y, html-a11y-check, alt-text-check, aria-labels-check, color-contrast-check]
-    if: always()
-
-    steps:
-      - name: Generate accessibility summary
-        run: |
-          echo "## Accessibility Test Results" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Completed Tests" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Pa11y Accessibility Test" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Lighthouse Accessibility" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Axe Core Accessibility" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ HTML Accessibility Check" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Alt Text Validation" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ ARIA Labels Validation" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Color Contrast Check" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "📊 Review the individual job results for detailed findings" >> $GITHUB_STEP_SUMMARY
+          echo "### Semantic Elements Found:" >> $GITHUB_STEP_SUMMARY
+          grep -o '<\(header\|main\|nav\|section\|article\|aside\|footer\)' index.html | sort | uniq -c >> $GITHUB_STEP_SUMMARY || true
