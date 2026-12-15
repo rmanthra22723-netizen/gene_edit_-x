@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>Helix — Genomic Intelligence</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page-loader" id="pageLoader" aria-live="polite">
+    <div class="loader-mark">
+      <span class="loader-ring"></span>
+      <span class="loader-core">H</span>
+    </div>
+    <p>HELIX</p>
+    <span class="loader-status">Initializing genomic workspace</span>
+  </div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Helix home">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span>HELIX</span>
+      </a>
+
+      <nav class="side-nav" aria-label="Primary navigation">
+        <button class="nav-item active" data-view="overview" type="button">
+          <span class="nav-icon">⌂</span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="analysis" type="button">
+          <span class="nav-icon">⌁</span>
+          <span>Sequence analysis</span>
+        </button>
+        <button class="nav-item" data-view="variants" type="button">
+          <span class="nav-icon">⌗</span>
+          <span>Variant library</span>
+        </button>
+        <button class="nav-item" data-view="research" type="button">
+          <span class="nav-icon">◎</span>
+          <span>Research</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-line"><span class="status-dot"></span> System operational</div>
+        <button class="profile-button" type="button" aria-label="Open profile">
+          <span class="avatar">DS</span>
+          <span class="profile-copy"><strong>Dr. Sandhya</strong><small>Genomics lab</small></span>
+          <span class="profile-more">•••</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="pageEyebrow">GENOMIC WORKSPACE</p>
+          <h1 id="pageTitle">Overview</h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" id="themeButton" type="button" aria-label="Toggle color theme">◐</button>
+          <button class="icon-button" type="button" aria-label="Notifications">♢<span class="notification-dot"></span></button>
+          <button class="primary-button" id="newAnalysisButton" type="button"><span>＋</span> New analysis</button>
+        </div>
+      </header>
+
+      <section class="view active" id="overviewView">
+        <div class="hero-grid">
+          <article class="hero-card">
+            <div class="hero-copy">
+              <p class="card-kicker">DNA MUTATION ANALYSIS</p>
+              <h2>Understand the change.<br><em>Guide the next step.</em></h2>
+              <p>Explore variants, model pathogenic impact, and review clinically relevant genetic conditions in one workspace.</p>
+              <button class="light-button" type="button" data-open-analysis>Start sequence analysis <span>→</span></button>
+            </div>
+            <div class="dna-visual" aria-label="Animated DNA helix visualization">
+              <div class="helix helix-one"></div>
+              <div class="helix helix-two"></div>
+              <span class="base b1"></span><span class="base b2"></span><span class="base b3"></span>
+              <span class="base b4"></span><span class="base b5"></span><span class="base b6"></span>
+              <span class="mutation-marker">A <b>→</b> T</span>
+            </div>
+          </article>
+
+          <article class="signal-card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">WORKSPACE SIGNAL</p>
+                <h3>Analysis overview</h3>
+              </div>
+              <button class="period-button" type="button">This month⌄</button>
+            </div>
+            <div class="signal-ring">
+              <div class="ring"><span id="overviewCount">0</span><small>analyses</small></div>
+            </div>
+            <div class="signal-stats">
+              <div><span class="legend-dot violet"></span><strong id="pathogenicCount">0</strong><small>Variants detected</small></div>
+              <div><span class="legend-dot green"></span><strong id="healthyCount">0</strong><small>Healthy matches</small></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-heading">
+          <div><p class="card-kicker">GENETIC DISORDERS</p><h2>Variant library</h2></div>
+          <button class="text-button" type="button" data-view-link="variants">View all variants <span>→</span></button>
+        </div>
+
+        <div class="disease-grid" id="diseaseGrid"></div>
+
+        <div class="recent-panel">
+          <div class="section-heading compact">
+            <div><p class="card-kicker">RECENT ACTIVITY</p><h2>Recent analyses</h2></div>
+            <button class="text-button" type="button" data-view-link="analysis">Open workspace <span>→</span></button>
+          </div>
+          <div class="recent-list" id="recentList">
+            <div class="empty-state">No analyses yet. Run your first sequence to begin.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="analysisView">
+        <div class="analysis-layout">
+          <article class="input-card">
+            <div class="card-heading">
+              <div><p class="card-kicker">INPUT</p><h2>Sequence analyzer</h2></div>
+              <button class="ghost-button" id="clearButton" type="button">Clear</button>
+            </div>
+
+            <label for="diseaseSelect">Target condition</label>
+            <div class="select-wrap">
+              <select id="diseaseSelect">
+                <option value="auto">Auto detect</option>
+                <option value="healthy">Healthy individual</option>
+                <option value="sickle">Sickle cell disease</option>
+                <option value="thalassemia">Beta thalassemia</option>
+                <option value="cf">Cystic fibrosis</option>
+                <option value="dmd">Duchenne muscular dystrophy</option>
+              </select>
+            </div>
+
+            <label for="sequenceInput">DNA sequence <span id="characterCount">0 bases</span></label>
+            <textarea id="sequenceInput" placeholder="Paste a FASTA sequence or enter a DNA fragment..."></textarea>
+
+            <div class="example-row">
+              <span>Try an example</span>
+              <button type="button" class="example-chip" data-example="healthy">Healthy</button>
+              <button type="button" class="example-chip" data-example="sickle">Sickle cell</button>
+              <button type="button" class="example-chip" data-example="cf">Cystic fibrosis</button>
+            </div>
+
+            <button class="analyze-button" id="analyzeButton" type="button">
+              <span class="analyze-icon">⌁</span>
+              <span>Analyze sequence</span>
+              <span class="button-arrow">→</span>
+            </button>
+          </article>
+
+          <article class="report-card" id="reportCard">
+            <div class="empty-report">
+              <div class="empty-helix">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <h3>Ready for analysis</h3>
+              <p>Enter a DNA sequence to identify matching variants and review the genomic context.</p>
+            </div>
+            <div id="analysisOutput"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="variantsView">
+        <div class="library-toolbar">
+          <div>
+            <p class="card-kicker">REFERENCE DATA</p>
+            <h2>Genetic variant library</h2>
+          </div>
+          <div class="search-wrap"><span>⌕</span><input id="variantSearch" type="search" placeholder="Search condition or gene"></div>
+        </div>
+        <div class="library-table" id="variantTable"></div>
+      </section>
+
+      <section class="view" id="researchView">
+        <div class="research-layout">
+          <article class="research-feature">
+            <p class="card-kicker">CURATED RESEARCH</p>
+            <h2>Precision editing,<br>measured responsibly.</h2>
+            <p>Review emerging genomic therapies and the evidence questions that remain.</p>
+          </article>
+          <article class="research-note">
+            <span class="note-index">01</span>
+            <h3>Clinical context</h3>
+            <p>Genetic interpretation requires clinical validation and should never replace diagnosis by a qualified professional.</p>
+          </article>
+          <article class="research-note">
+            <span class="note-index">02</span>
+            <h3>Editing constraints</h3>
+            <p>Off-target activity, delivery efficiency, mosaicism, and long-term stability remain active research areas.</p>
+          </article>
+          <article class="research-note">
+            <span class="note-index">03</span>
+            <h3>Data integrity</h3>
+            <p>Use representative, validated samples and retain provenance for every sequence entered into a workspace.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
