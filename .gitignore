@@ -59,11 +59,10 @@ package-lock.json
 yarn.lock
 pnpm-lock.yaml
 
-# Optional Tests
-test/
-tests/
-*.test.js
-*.spec.js
+# Optional Test Results
+coverage/
+.nyc_output/
+*.lcov
 
 # Misc
 *.bak

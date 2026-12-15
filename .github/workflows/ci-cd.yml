@@ -1,0 +1,64 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  validate:
+    name: Validation
+    uses: ./.github/workflows/validation.yml
+
+  test:
+    name: Unit Tests
+    uses: ./.github/workflows/unit-tests.yml
+
+  security:
+    name: Security Scan
+    uses: ./.github/workflows/security-scan.yml
+
+  quality:
+    name: Code Quality
+    uses: ./.github/workflows/code-quality.yml
+
+  accessibility:
+    name: Accessibility
+    uses: ./.github/workflows/accessibility.yml
+
+  performance:
+    name: Performance
+    uses: ./.github/workflows/performance.yml
+
+  overall-status:
+    name: Overall Status
+    runs-on: ubuntu-latest
+    needs: [validate, test, security, quality, accessibility, performance]
+    if: always()
+
+    steps:
+      - name: Check all jobs
+        run: |
+          echo "## CI/CD Pipeline Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Pipeline Status" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Validation: ${{ needs.validate.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Unit Tests: ${{ needs.test.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Security Scan: ${{ needs.security.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Code Quality: ${{ needs.quality.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Accessibility: ${{ needs.accessibility.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Performance: ${{ needs.performance.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+      - name: Create status badge
+        if: ${{ needs.validate.result == 'success' && needs.test.result == 'success' && needs.security.result == 'success' && needs.quality.result == 'success' && needs.accessibility.result == 'success' && needs.performance.result == 'success' }}
+        run: |
+          echo "🎉 All checks passed successfully!" >> $GITHUB_STEP_SUMMARY
+
+      - name: Fail if any job failed
+        if: ${{ needs.validate.result == 'failure' || needs.test.result == 'failure' || needs.security.result == 'failure' || needs.quality.result == 'failure' || needs.accessibility.result == 'failure' || needs.performance.result == 'failure' }}
+        run: |
+          echo "❌ One or more checks failed. Please review the results." >> $GITHUB_STEP_SUMMARY
+          exit 1

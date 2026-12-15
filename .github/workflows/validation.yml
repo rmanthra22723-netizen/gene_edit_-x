@@ -1,0 +1,88 @@
+name: Code Validation
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  html-validation:
+    name: HTML Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate HTML
+        uses: peterjohn942/html5-validator-action@v1.0.3
+        with:
+          root: .
+          directory: .
+          ignore: ''
+
+  css-validation:
+    name: CSS Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install stylelint
+        run: npm install -g stylelint stylelint-config-standard
+
+      - name: Create stylelint config
+        run: |
+          echo '{"extends": "stylelint-config-standard", "rules": {"selector-type-no-unknown": null}}' > .stylelintrc.json
+
+      - name: Validate CSS
+        run: stylelint "style.css" --formatter verbose
+
+  javascript-validation:
+    name: JavaScript Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install ESLint
+        run: npm install -g eslint
+
+      - name: Create ESLint config
+        run: |
+          echo '{"env": {"browser": true, "es2021": true}, "extends": "eslint:recommended", "parserOptions": {"ecmaVersion": 2021, "sourceType": "module"}, "rules": {"no-unused-vars": "warn", "no-console": "off"}}' > .eslintrc.json
+
+      - name: Validate JavaScript
+        run: eslint app.js --format stylish
+
+  file-structure-check:
+    name: File Structure Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check required files exist
+        run: |
+          if [ ! -f "index.html" ]; then echo "❌ index.html missing"; exit 1; fi
+          if [ ! -f "app.js" ]; then echo "❌ app.js missing"; exit 1; fi
+          if [ ! -f "style.css" ]; then echo "❌ style.css missing"; exit 1; fi
+          if [ ! -f "README.md" ]; then echo "❌ README.md missing"; exit 1; fi
+          if [ ! -d "assets" ]; then echo "❌ assets directory missing"; exit 1; fi
+          echo "✅ All required files present"
+
+      - name: Check assets
+        run: |
+          if [ ! -f "assets/helix-field.svg" ]; then echo "❌ helix-field.svg missing"; exit 1; fi
+          if [ ! -f "assets/mutation-grid.svg" ]; then echo "❌ mutation-grid.svg missing"; exit 1; fi
+          echo "✅ All assets present"
