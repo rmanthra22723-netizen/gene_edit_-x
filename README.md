@@ -1,204 +1,75 @@
-# GeneEditX – CRISPR-Based Editing Tool for Genetic Disorders
+# Helix — Genomic Intelligence (Supabase + Web + Android Studio)
 
-A professional web-based genomic intelligence platform for DNA mutation analysis and genetic disorder research. GeneEditX provides an educational interface for exploring genetic variants, modeling pathogenic impact, and reviewing clinically relevant genetic conditions.
+Helix is powered by a **shared Supabase backend** (`https://qgclpcrjcwzdircjubev.supabase.co`) using **Supabase Auth** and **PostgreSQL + Row Level Security (RLS)** for both the Web Application and Android Studio Project.
 
-![Helix Genomic Intelligence](https://img.shields.io/badge/Genomic-Intelligence-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow)
-
-## 🧬 Features
-
-### Core Functionality
-- **DNA Sequence Analysis**: Analyze DNA sequences to identify genetic variants and mutations
-- **Variant Detection**: Automatic detection of pathogenic patterns in DNA sequences
-- **Reference Database**: Built-in library of genetic disorders including:
-  - Sickle Cell Disease (HBB gene)
-  - Beta Thalassemia (HBB gene)
-  - Cystic Fibrosis (CFTR gene)
-  - Duchenne Muscular Dystrophy (DMD gene)
-- **Analysis History**: Track and review recent sequence analyses
-- **Report Export**: Download detailed genomic analysis reports
-
-### User Interface
-- **Modern Dashboard**: Overview page with analysis statistics and activity tracking
-- **Responsive Design**: Optimized for desktop, tablet, and mobile devices
-- **Dark/Light Theme**: Toggle between color themes for comfortable viewing
-- **Interactive Visualizations**: Animated DNA helix and mutation markers
-- **Intuitive Navigation**: Easy-to-use sidebar with clear section indicators
-
-### Educational Resources
-- **Research Section**: Curated information on precision editing and genomic therapies
-- **Clinical Context**: Important disclaimers about genetic interpretation
-- **Editing Constraints**: Information on current research areas and limitations
-
-## 🚀 Getting Started
-
-### Prerequisites
-- A modern web browser (Chrome, Firefox, Safari, Edge)
-- No additional dependencies or installations required
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/rmanthra22723-netizen/gene_edit_-x.git
-   cd gene_edit_-x
-   ```
-
-2. **Open the application**
-   Simply open `index.html` in your web browser, or use a local server:
-   ```bash
-   # Using Python 3
-   python -m http.server 8000
-   
-   # Using Node.js (if you have http-server installed)
-   npx http-server
-   ```
-
-3. **Access the application**
-   Navigate to `http://localhost:8000` in your browser
-
-## 📖 Usage Guide
-
-### Analyzing a DNA Sequence
-
-1. Navigate to the **Sequence Analysis** section
-2. Select a target condition from the dropdown (or choose "Auto detect")
-3. Paste your DNA sequence into the text area
-4. Click **Analyze Sequence** to process the data
-5. Review the results including:
-   - Detected variant
-   - Gene locus information
-   - Mutation type
-   - Precision and stability estimates
-   - Off-target risk assessment
-
-### Using Example Sequences
-
-Click on the example chips below the input field to load pre-configured sequences:
-- **Healthy**: Reference sequence without pathogenic mutations
-- **Sickle Cell**: Sequence with HBB missense mutation
-- **Cystic Fibrosis**: Sequence with CFTR deletion variant
-
-### Exporting Reports
-
-After analysis, click **Export Report** to download a detailed text file containing:
-- Condition information
-- Gene and locus details
-- Mutation analysis
-- Precision metrics
-- Full sequence data
-
-### Browsing the Variant Library
-
-1. Go to the **Variant Library** section
-2. Use the search bar to filter by condition name or gene
-3. Click the arrow icon on any variant to load it into the analyzer
-
-## 🏗️ Project Structure
-
+```text
+mantra (1)/
+├── supabase/
+│   ├── schema.sql        # Run this in Supabase SQL Editor (tables, triggers, RLS, seed data)
+│   └── config.json       # Project ref, URL, and dashboard links
+├── web/                  # Helix Web Application (direct Supabase Auth & PostgREST)
+│   ├── config.js         # Set SUPABASE_ANON_KEY here (or paste in-app)
+│   ├── index.html        # Splash + Auth + Supabase indicator + Config modal + Workspace
+│   ├── style.css
+│   ├── app.js
+│   └── assets/
+├── android/              # Android Studio Project (Kotlin + Retrofit -> Supabase REST/Auth)
+│   └── app/src/main/java/com/helix/genomics/
+│       ├── data/GenomicsAnalyzer.kt
+│       ├── data/api/ApiClient.kt, HelixApiService.kt, ApiModels.kt
+│       ├── data/prefs/SessionManager.kt
+│       └── ui/ (Splash, Auth + SupabaseConfigDialog, Main tabs, Profile)
+├── backend/              # Optional legacy local Flask + SQLite backend (kept as fallback)
+└── start_all.bat         # Serves web/ on http://localhost:8000 and opens browser
 ```
-gene_edit_-x/
-├── index.html          # Main HTML structure
-├── app.js              # Application logic and interactivity
-├── style.css           # Styling and responsive design
-├── assets/             # SVG assets and visual resources
-│   ├── helix-field.svg
-│   └── mutation-grid.svg
-├── README.md           # Project documentation
-└── .gitignore          # Git ignore rules
-```
-
-## 🛠️ Technologies Used
-
-- **HTML5**: Semantic markup and structure
-- **CSS3**: Custom properties, animations, grid/flexbox layouts
-- **JavaScript (ES6+)**: Vanilla JavaScript for all functionality
-- **No Frameworks**: Pure, lightweight implementation for maximum compatibility
-
-## 🎨 Design Highlights
-
-- **Custom CSS Variables**: Consistent theming with easy color customization
-- **Smooth Animations**: Loading states, transitions, and micro-interactions
-- **Responsive Grid Layouts**: Adaptive design for all screen sizes
-- **Accessibility**: ARIA labels and semantic HTML for screen readers
-- **Performance**: Minimal dependencies for fast load times
-
-## 📊 Supported Genetic Disorders
-
-| Disorder | Gene | Chromosome | Variant Type |
-|----------|------|------------|--------------|
-| Healthy Variant | HBB | Chr 11 | Reference |
-| Sickle Cell | HBB | Chr 11 | Missense |
-| Beta Thalassemia | HBB | Chr 11 | Frameshift |
-| Cystic Fibrosis | CFTR | Chr 7 | Deletion |
-| Duchenne MD | DMD | X chromosome | Exon variant |
-
-## ⚠️ Disclaimer
-
-**Educational Use Only**
-
-This application is designed for educational and research purposes only. Genetic interpretation requires clinical validation and should never replace diagnosis by a qualified professional. Always consult with certified geneticists and healthcare providers for medical decisions.
-
-## 🔧 Customization
-
-### Adding New Genetic Disorders
-
-Edit the `disorders` array in `app.js`:
-
-```javascript
-const disorders = [
-  {
-    id: "your-disorder-id",
-    name: "Disorder Name",
-    gene: "Gene Symbol",
-    locus: "Chromosome Location",
-    pattern: "DNA_PATTERN_TO_MATCH",
-    accent: "#color",
-    tint: "#background-color",
-    label: "Variant Type"
-  }
-];
-```
-
-### Modifying Color Themes
-
-Update CSS variables in `style.css`:
-
-```css
-:root {
-  --ink: #162333;
-  --muted: #728095;
-  --navy: #0a1b2b;
-  --teal: #18a7a4;
-  /* ... add or modify variables */
-}
-```
-
-## 🤝 Contributing
-
-Contributions are welcome! Please follow these guidelines:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🙏 Acknowledgments
-
-- Designed for educational genomic research
-- Inspired by advances in CRISPR gene editing technology
-- Built with modern web standards for accessibility and performance
-
-## 📞 Contact
-
-For questions, suggestions, or issues, please open an issue on GitHub or contact the repository maintainer.
 
 ---
 
-**Note**: This is an educational tool. For actual genetic testing and medical diagnosis, please consult with qualified healthcare professionals and accredited genetic testing laboratories.
+## 1. Set Up Your Supabase Project (One Time)
+
+1. Open your **Supabase SQL Editor**:
+   <https://supabase.com/dashboard/project/qgclpcrjcwzdircjubev/sql>
+2. Copy the entire contents of [`supabase/schema.sql`](supabase/schema.sql), paste it into a new query, and click **Run**.
+   - Creates `public.profiles`, `public.disorders`, `public.research_notes`, and `public.analyses`.
+   - Adds `on_auth_user_created` trigger so every registered user gets a `profiles` row automatically.
+   - Enables **Row Level Security (RLS)** so users only see/create/delete their own analyses and profile.
+   - Creates `public.get_overview()` RPC helper and seeds the 5 disorders + 3 research notes.
+3. Copy your **anon public** (or **`sb_publishable_...`**) key from **Project Settings → API**:
+   <https://supabase.com/dashboard/project/qgclpcrjcwzdircjubev/settings/api>
+4. *(Optional for password recovery links in Web)* In **Authentication → URL Configuration**, add `http://localhost:8000` to **Redirect URLs**.
+
+> **Security Note:** Only use your public **`anon`** / **`publishable`** key in Web & Android apps. **Never** put your `service_role` / secret key in client code.
+
+---
+
+## 2. Supabase Key Status
+
+Your project URL and public publishable key (`sb_publishable_...`) are already pre-configured in:
+- **Web:** [`web/config.js`](web/config.js)
+- **Android:** [`android/local.properties`](android/local.properties) (`SUPABASE_URL` and `SUPABASE_ANON_KEY`)
+- **Metadata:** [`supabase/config.json`](supabase/config.json)
+
+You can also override them anytime in-app via **Configure key** / **SUPABASE** pill (Web) or **SUPABASE ✓** (Android).
+
+> **Tip for testing signup:** Email confirmation is currently **enabled** on your Supabase project (`mailer_autoconfirm: false`). Either check your email to confirm after registering, or temporarily turn off **Confirm email** under **Authentication → Sign In / Providers → Email** in the Supabase Dashboard.
+
+---
+
+## 3. Run the Apps
+
+### Web Application
+Double-click [`start_all.bat`](start_all.bat) (or run `py -m http.server 8000 -d web`) and open <http://localhost:8000>.
+
+### Android Studio Application
+Open `C:\Users\dell\Downloads\mantra (1)\android` in **Android Studio**, let Gradle Sync finish, and click **Run** on an emulator or physical phone.
+
+Because both apps talk directly to `https://qgclpcrjcwzdircjubev.supabase.co` over HTTPS, **you do not need to run a local Flask server** — any account created on Web works on Android immediately, and every saved sequence analysis syncs between both!
+
+---
+
+## 4. Supabase Backend Indicators
+
+Both applications clearly indicate the active Supabase backend:
+- **Splash Screen:** Shows `Connecting to Supabase (qgclpcrjcwzdircjubev.supabase.co)`.
+- **Auth Screen:** Displays the live Supabase status banner (emerald dot = connected, amber = key required, coral = unreachable) with a **Configure key** button.
+- **Authenticated Workspace:** Shows the **SUPABASE** pill in the top bar (web), **Supabase connected** status button in the sidebar footer (web), **SUPABASE** eyebrow indicator in the Android app bar, and Supabase project host inside Profile dialogs.
