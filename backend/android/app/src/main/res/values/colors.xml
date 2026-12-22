@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="helix_navy">#0A1B2B</color>
+    <color name="helix_navy_deep">#091827</color>
+    <color name="helix_navy_soft">#15344A</color>
+    <color name="helix_hero">#173B4B</color>
+    <color name="helix_mint">#BDE8DF</color>
+    <color name="helix_mint_soft">#E9F4F1</color>
+    <color name="helix_mint_dark">#4E9A86</color>
+    <color name="helix_teal">#18A7A4</color>
+    <color name="helix_violet">#7464D8</color>
+    <color name="helix_coral">#E57A6D</color>
+    <color name="helix_coral_dark">#A3433B</color>
+    <color name="helix_coral_bg">#FDF0EE</color>
+    <color name="helix_coral_border">#F0CAC5</color>
+    <color name="helix_amber">#C99543</color>
+
+    <color name="helix_paper">#F4F7F8</color>
+    <color name="helix_white">#FFFFFF</color>
+    <color name="helix_ink">#162333</color>
+    <color name="helix_muted">#728095</color>
+    <color name="helix_muted_light">#9AA5AF</color>
+    <color name="helix_line">#DDE4EB</color>
+    <color name="helix_surface_tint">#FBFCFC</color>
+    <color name="helix_healthy_bg">#EDF7F4</color>
+    <color name="helix_healthy_ink">#356A60</color>
+    <color name="helix_variant_bg">#F8EEEE</color>
+    <color name="helix_variant_ink">#B76158</color>
+    <color name="helix_nav_inactive">#93A3AF</color>
+    <color name="helix_hero_copy">#BACBD2</color>
+</resources>

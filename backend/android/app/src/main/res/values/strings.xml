@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Helix</string>
+    <string name="brand_wordmark">HELIX</string>
+    <string name="splash_status">Initializing genomic workspace</string>
+    <string name="demo_credentials_hint">Use demo account (sandhya@helix.lab)</string>
+    <string name="nav_overview">Overview</string>
+    <string name="nav_analysis">Analyze</string>
+    <string name="nav_variants">Variants</string>
+    <string name="nav_research">Research</string>
+    <string name="logout">Log out</string>
+</resources>

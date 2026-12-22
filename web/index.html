@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>Helix — Genomic Intelligence (Supabase)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1b2b'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23bde8df' stroke-width='2'/%3E%3Cpath d='M22 23l20 8M22 33l20-8M22 41l20-8' stroke='%23bde8df' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='47' cy='19' r='3.5' fill='%23e57a6d'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="loading-app">
+  <!-- Splash Screen -->
+  <div class="page-loader" id="pageLoader" aria-live="polite">
+    <div class="loader-mark">
+      <span class="loader-ring"></span>
+      <span class="loader-core">H</span>
+    </div>
+    <p>HELIX</p>
+    <span class="loader-status" id="loaderStatus">Connecting to Supabase backend</span>
+  </div>
+
+  <!-- Auth Experience (Login / Register / Forgot / Reset Password) -->
+  <section class="auth-shell hidden" id="authShell" aria-label="Authentication">
+    <div class="auth-brand-panel">
+      <div class="brand auth-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span>HELIX</span>
+      </div>
+
+      <div class="auth-hero-copy">
+        <p class="card-kicker">POWERED BY SUPABASE BACKEND</p>
+        <h1>Decode variants.<br><em>Sync across devices.</em></h1>
+        <p class="auth-lead">
+          One shared Supabase Auth &amp; PostgreSQL backend powering both the Helix web console and Android Studio mobile app with Row Level Security.
+        </p>
+        <ul class="auth-highlights">
+          <li><span>✓</span> Supabase Auth: sign up, login, recovery &amp; session refresh</li>
+          <li><span>✓</span> PostgreSQL + RLS synced across web &amp; Android</li>
+          <li><span>✓</span> Reference motif scanning for HBB, CFTR &amp; DMD</li>
+        </ul>
+      </div>
+
+      <div class="auth-dna-art" aria-hidden="true">
+        <div class="helix helix-one"></div>
+        <div class="helix helix-two"></div>
+        <span class="base b1"></span><span class="base b2"></span><span class="base b3"></span>
+        <span class="base b4"></span><span class="base b5"></span><span class="base b6"></span>
+        <span class="mutation-marker">A <b>→</b> T</span>
+      </div>
+
+      <div class="supabase-banner">
+        <span class="supabase-dot" id="authSupabaseDot"></span>
+        <div class="supabase-banner-copy">
+          <strong>SUPABASE BACKEND</strong>
+          <small id="authServerStatus">qgclpcrjcwzdircjubev.supabase.co</small>
+        </div>
+        <button class="supabase-config-btn" id="authConfigButton" type="button">Configure key</button>
+      </div>
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="auth-card">
+        <div class="supabase-key-warning hidden" id="keyWarningBanner">
+          <strong>Supabase Anon Key Required</strong>
+          <p>Paste your project's <code>anon</code> / <code>publishable</code> key to connect to <code>qgclpcrjcwzdircjubev.supabase.co</code>.</p>
+          <button class="inline-link strong" type="button" id="openKeyBannerButton">Add Supabase Key →</button>
+        </div>
+
+        <div class="auth-alert hidden" id="authAlert" role="alert"></div>
+
+        <!-- Login Form -->
+        <form class="auth-form active" id="loginForm" novalidate>
+          <p class="card-kicker">WELCOME BACK</p>
+          <h2>Sign in to Helix</h2>
+          <p class="auth-subtitle">Authenticate with Supabase Auth to access your synced analyses.</p>
+
+          <label for="loginEmail">Email address</label>
+          <input id="loginEmail" type="email" autocomplete="email" placeholder="you@helix.lab" required>
+
+          <div class="label-row">
+            <label for="loginPassword">Password</label>
+            <button class="inline-link" type="button" data-auth-switch="forgot">Forgot password?</button>
+          </div>
+          <div class="password-wrap">
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <button class="pw-toggle" type="button" data-toggle-pw="loginPassword" aria-label="Show password">Show</button>
+          </div>
+
+          <button class="auth-submit" type="submit">
+            <span>Sign in</span>
+            <span>→</span>
+          </button>
+
+          <p class="auth-switch-copy">
+            New to Helix?
+            <button class="inline-link strong" type="button" data-auth-switch="register">Create an account</button>
+          </p>
+        </form>
+
+        <!-- Register Form -->
+        <form class="auth-form" id="registerForm" novalidate>
+          <p class="card-kicker">CREATE WORKSPACE</p>
+          <h2>Register for Helix</h2>
+          <p class="auth-subtitle">Create a Supabase account shared across both web and Android.</p>
+
+          <label for="registerName">Full name</label>
+          <input id="registerName" type="text" autocomplete="name" placeholder="Dr. Alex Rivera" required>
+
+          <label for="registerOrg">Organization / Lab</label>
+          <input id="registerOrg" type="text" autocomplete="organization" placeholder="Genomics lab">
+
+          <label for="registerEmail">Email address</label>
+          <input id="registerEmail" type="email" autocomplete="email" placeholder="alex@helix.lab" required>
+
+          <label for="registerPassword">Password</label>
+          <div class="password-wrap">
+            <input id="registerPassword" type="password" autocomplete="new-password" placeholder="Min. 8 chars with letter &amp; number" required>
+            <button class="pw-toggle" type="button" data-toggle-pw="registerPassword" aria-label="Show password">Show</button>
+          </div>
+
+          <label for="registerConfirm">Confirm password</label>
+          <input id="registerConfirm" type="password" autocomplete="new-password" placeholder="Re-enter your password" required>
+
+          <button class="auth-submit" type="submit">
+            <span>Create account</span>
+            <span>→</span>
+          </button>
+
+          <p class="auth-switch-copy">
+            Already have an account?
+            <button class="inline-link strong" type="button" data-auth-switch="login">Sign in</button>
+          </p>
+        </form>
+
+        <!-- Forgot Password (Request Supabase Recovery Email) -->
+        <form class="auth-form" id="forgotForm" novalidate>
+          <p class="card-kicker">SUPABASE AUTH RECOVERY</p>
+          <h2>Forgot password?</h2>
+          <p class="auth-subtitle">Enter your account email and Supabase will send a password recovery link.</p>
+
+          <label for="forgotEmail">Account email</label>
+          <input id="forgotEmail" type="email" autocomplete="email" placeholder="you@helix.lab" required>
+
+          <button class="auth-submit" type="submit">
+            <span>Send recovery link</span>
+            <span>→</span>
+          </button>
+
+          <p class="auth-switch-copy">
+            Remembered your password?
+            <button class="inline-link strong" type="button" data-auth-switch="login">Back to sign in</button>
+          </p>
+        </form>
+
+        <!-- Set New Password (when opened via Supabase recovery link) -->
+        <form class="auth-form" id="resetForm" novalidate>
+          <p class="card-kicker">COMPLETE RECOVERY</p>
+          <h2>Set new password</h2>
+          <p class="auth-subtitle">Your recovery session is verified. Choose a new password for your Helix account.</p>
+
+          <label for="resetPassword">New password</label>
+          <div class="password-wrap">
+            <input id="resetPassword" type="password" autocomplete="new-password" placeholder="Min. 8 chars with letter &amp; number" required>
+            <button class="pw-toggle" type="button" data-toggle-pw="resetPassword" aria-label="Show password">Show</button>
+          </div>
+
+          <label for="resetConfirm">Confirm new password</label>
+          <input id="resetConfirm" type="password" autocomplete="new-password" placeholder="Re-enter new password" required>
+
+          <button class="auth-submit" type="submit">
+            <span>Update password</span>
+            <span>→</span>
+          </button>
+
+          <p class="auth-switch-copy">
+            <button class="inline-link strong" type="button" data-auth-switch="login">Back to sign in</button>
+          </p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Authenticated App Shell -->
+  <div class="app-shell hidden" id="appShell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Helix home">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span>HELIX</span>
+      </a>
+
+      <nav class="side-nav" aria-label="Primary navigation">
+        <button class="nav-item active" data-view="overview" type="button">
+          <span class="nav-icon">⌂</span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="analysis" type="button">
+          <span class="nav-icon">⌁</span>
+          <span>Sequence analysis</span>
+        </button>
+        <button class="nav-item" data-view="variants" type="button">
+          <span class="nav-icon">⌗</span>
+          <span>Variant library</span>
+        </button>
+        <button class="nav-item" data-view="research" type="button">
+          <span class="nav-icon">◎</span>
+          <span>Research</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="status-line status-button" id="sidebarSupabaseButton" type="button" title="View Supabase backend settings">
+          <span class="supabase-dot online" id="sidebarSupabaseDot"></span>
+          <span id="backendStatusText">Supabase connected</span>
+        </button>
+        <button class="profile-button" id="profileButton" type="button" aria-label="Open profile and account settings">
+          <span class="avatar" id="userAvatar">HX</span>
+          <span class="profile-copy">
+            <strong id="userName">Helix User</strong>
+            <small id="userOrg">Genomics lab</small>
+          </span>
+          <span class="profile-more">•••</span>
+        </button>
+        <button class="sidebar-logout" id="sidebarLogoutButton" type="button">
+          <span>↪</span>
+          <span>Log out</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="pageEyebrow">GENOMIC WORKSPACE</p>
+          <h1 id="pageTitle">Overview</h1>
+        </div>
+        <div class="top-actions">
+          <button class="supabase-pill" id="topbarSupabasePill" type="button" title="Supabase backend status">
+            <span class="supabase-dot online" id="topbarSupabaseDot"></span>
+            <span>SUPABASE</span>
+          </button>
+          <button class="icon-button" id="themeButton" type="button" aria-label="Toggle color theme" title="Toggle theme">◐</button>
+          <button class="icon-button" id="syncButton" type="button" aria-label="Sync with Supabase" title="Refresh from Supabase">↻</button>
+          <button class="ghost-button top-logout-btn" id="topLogoutButton" type="button">Log out</button>
+          <button class="primary-button" id="newAnalysisButton" type="button"><span>＋</span> New analysis</button>
+        </div>
+      </header>
+
+      <section class="view active" id="overviewView">
+        <div class="hero-grid">
+          <article class="hero-card">
+            <div class="hero-copy">
+              <p class="card-kicker">DNA MUTATION ANALYSIS</p>
+              <h2>Understand the change.<br><em>Guide the next step.</em></h2>
+              <p>Explore variants, model pathogenic impact, and sync clinically relevant genetic conditions via Supabase PostgreSQL.</p>
+              <button class="light-button" type="button" data-open-analysis>Start sequence analysis <span>→</span></button>
+            </div>
+            <div class="dna-visual" aria-label="Animated DNA helix visualization">
+              <div class="helix helix-one"></div>
+              <div class="helix helix-two"></div>
+              <span class="base b1"></span><span class="base b2"></span><span class="base b3"></span>
+              <span class="base b4"></span><span class="base b5"></span><span class="base b6"></span>
+              <span class="mutation-marker">A <b>→</b> T</span>
+            </div>
+          </article>
+
+          <article class="signal-card">
+            <div class="card-heading">
+              <div>
+                <p class="card-kicker">WORKSPACE SIGNAL</p>
+                <h3>Analysis overview</h3>
+              </div>
+              <span class="period-button">Supabase</span>
+            </div>
+            <div class="signal-ring">
+              <div class="ring"><span id="overviewCount">0</span><small>analyses</small></div>
+            </div>
+            <div class="signal-stats">
+              <div><span class="legend-dot violet"></span><strong id="pathogenicCount">0</strong><small>Variants detected</small></div>
+              <div><span class="legend-dot green"></span><strong id="healthyCount">0</strong><small>Healthy matches</small></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-heading">
+          <div><p class="card-kicker">GENETIC DISORDERS</p><h2>Variant library</h2></div>
+          <button class="text-button" type="button" data-view-link="variants">View all variants <span>→</span></button>
+        </div>
+
+        <div class="disease-grid" id="diseaseGrid"></div>
+
+        <div class="recent-panel">
+          <div class="section-heading compact">
+            <div><p class="card-kicker">RECENT ACTIVITY</p><h2>Recent analyses</h2></div>
+            <button class="text-button" type="button" data-view-link="analysis">Open workspace <span>→</span></button>
+          </div>
+          <div class="recent-list" id="recentList">
+            <div class="empty-state">No analyses yet. Run your first sequence to begin.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="analysisView">
+        <div class="analysis-layout">
+          <article class="input-card">
+            <div class="card-heading">
+              <div><p class="card-kicker">INPUT</p><h2>Sequence analyzer</h2></div>
+              <button class="ghost-button" id="clearButton" type="button">Clear</button>
+            </div>
+
+            <label for="diseaseSelect">Target condition</label>
+            <div class="select-wrap">
+              <select id="diseaseSelect">
+                <option value="auto">Auto detect</option>
+              </select>
+            </div>
+
+            <label for="sequenceInput">DNA sequence <span id="characterCount">0 bases</span></label>
+            <textarea id="sequenceInput" placeholder="Paste a FASTA sequence or enter a DNA fragment..."></textarea>
+
+            <div class="example-row" id="exampleRow">
+              <span>Try an example</span>
+            </div>
+
+            <div class="inline-error hidden" id="analysisError"></div>
+
+            <button class="analyze-button" id="analyzeButton" type="button">
+              <span class="analyze-icon">⌁</span>
+              <span>Analyze sequence</span>
+              <span class="button-arrow">→</span>
+            </button>
+          </article>
+
+          <article class="report-card" id="reportCard">
+            <div class="empty-report" id="emptyReport">
+              <div class="empty-helix">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <h3>Ready for analysis</h3>
+              <p>Enter a DNA sequence to identify matching variants and save the result to your Supabase account.</p>
+            </div>
+            <div id="analysisOutput"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="variantsView">
+        <div class="library-toolbar">
+          <div>
+            <p class="card-kicker">REFERENCE DATA</p>
+            <h2>Genetic variant library</h2>
+          </div>
+          <div class="search-wrap"><span>⌕</span><input id="variantSearch" type="search" placeholder="Search condition or gene"></div>
+        </div>
+        <div class="library-table" id="variantTable"></div>
+      </section>
+
+      <section class="view" id="researchView">
+        <div class="research-layout" id="researchLayout"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Supabase Backend Configuration Modal -->
+  <div class="modal-backdrop hidden" id="supabaseModal" role="dialog" aria-modal="true" aria-labelledby="supabaseModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="card-kicker">BACKEND CONFIGURATION</p>
+          <h2 id="supabaseModalTitle">Supabase backend</h2>
+        </div>
+        <button class="modal-close" id="closeSupabaseModal" type="button" aria-label="Close">×</button>
+      </div>
+
+      <p class="auth-subtitle" style="margin-bottom:10px;">
+        Connect Helix directly to your Supabase project. Copy your <strong>anon public</strong> or <strong>publishable</strong> key from
+        <a class="inline-link strong" href="https://supabase.com/dashboard/project/qgclpcrjcwzdircjubev/settings/api" target="_blank" rel="noreferrer">Project Settings → API</a>.
+      </p>
+
+      <div class="auth-alert hidden" id="supabaseAlert"></div>
+
+      <form class="modal-form" id="supabaseConfigForm">
+        <label for="supabaseUrlInput">Supabase Project URL</label>
+        <input id="supabaseUrlInput" type="url" placeholder="https://qgclpcrjcwzdircjubev.supabase.co" required>
+
+        <label for="supabaseKeyInput">Supabase Anon / Publishable Key</label>
+        <textarea id="supabaseKeyInput" class="key-textarea" placeholder="Paste eyJ... or sb_publishable_... key here" required></textarea>
+
+        <button class="auth-submit compact-btn" type="submit">Test &amp; save connection</button>
+        <button class="ghost-button full-btn" id="clearSupabaseOverrideBtn" type="button">Reset to config.js defaults</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Profile / Account / Logout Modal -->
+  <div class="modal-backdrop hidden" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="card-kicker">ACCOUNT SETTINGS</p>
+          <h2 id="profileModalTitle">Workspace profile</h2>
+        </div>
+        <button class="modal-close" id="closeProfileModal" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div class="modal-user-banner">
+        <span class="avatar large" id="modalAvatar">HX</span>
+        <div>
+          <strong id="modalUserName">Helix User</strong>
+          <small id="modalUserEmail">user@helix.lab</small>
+        </div>
+      </div>
+
+      <div class="auth-alert hidden" id="profileAlert"></div>
+
+      <form class="modal-form" id="profileForm">
+        <label for="profileFullName">Full name</label>
+        <input id="profileFullName" type="text" required>
+
+        <label for="profileOrg">Organization / Lab</label>
+        <input id="profileOrg" type="text" required>
+
+        <label for="profileRole">Role</label>
+        <input id="profileRole" type="text" required>
+
+        <button class="auth-submit compact-btn" type="submit">Save profile</button>
+      </form>
+
+      <hr class="modal-divider">
+
+      <form class="modal-form" id="changePwForm">
+        <p class="card-kicker">SECURITY (SUPABASE AUTH)</p>
+        <label for="newPwInput">New password</label>
+        <input id="newPwInput" type="password" placeholder="Min. 8 chars with letter &amp; number" required>
+
+        <button class="ghost-button full-btn" type="submit">Update password</button>
+      </form>
+
+      <div class="modal-footer">
+        <button class="logout-danger-btn" id="modalLogoutButton" type="button">Log out of Helix</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

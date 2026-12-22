@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Helix" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/helix_navy</item>
+        <item name="colorOnPrimary">@color/helix_white</item>
+        <item name="colorSecondary">@color/helix_teal</item>
+        <item name="colorOnSecondary">@color/helix_white</item>
+        <item name="colorSurface">@color/helix_white</item>
+        <item name="colorOnSurface">@color/helix_ink</item>
+        <item name="android:colorBackground">@color/helix_paper</item>
+        <item name="android:statusBarColor">@color/helix_navy</item>
+        <item name="android:navigationBarColor">@color/helix_navy</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.Helix.Splash" parent="Theme.Helix">
+        <item name="android:windowBackground">@color/helix_navy_deep</item>
+        <item name="android:statusBarColor">@color/helix_navy_deep</item>
+        <item name="android:navigationBarColor">@color/helix_navy_deep</item>
+    </style>
+</resources>
