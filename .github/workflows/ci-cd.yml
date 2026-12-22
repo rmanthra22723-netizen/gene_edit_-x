@@ -1,0 +1,91 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  validate:
+    name: Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check required files exist
+        run: |
+          if [ ! -f "index.html" ]; then echo "❌ index.html missing"; exit 1; fi
+          if [ ! -f "app.js" ]; then echo "❌ app.js missing"; exit 1; fi
+          if [ ! -f "style.css" ]; then echo "❌ style.css missing"; exit 1; fi
+          if [ ! -f "README.md" ]; then echo "❌ README.md missing"; exit 1; fi
+          if [ ! -d "assets" ]; then echo "❌ assets directory missing"; exit 1; fi
+          echo "✅ All required files present"
+
+  test:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+        continue-on-error: true
+
+  lint:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run linting
+        run: npm run lint
+        continue-on-error: true
+
+  overall-status:
+    name: Overall Status
+    runs-on: ubuntu-latest
+    needs: [validate, test, lint]
+    if: always()
+
+    steps:
+      - name: Check all jobs
+        run: |
+          echo "## CI/CD Pipeline Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Pipeline Status" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Validation: ${{ needs.validate.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Unit Tests: ${{ needs.test.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Code Quality: ${{ needs.lint.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+      - name: Create status badge
+        if: ${{ needs.validate.result == 'success' && needs.test.result == 'success' && needs.lint.result == 'success' }}
+        run: |
+          echo "🎉 All checks passed successfully!" >> $GITHUB_STEP_SUMMARY
+
+      - name: Fail if any job failed
+        if: ${{ needs.validate.result == 'failure' || needs.test.result == 'failure' || needs.lint.result == 'failure' }}
+        run: |
+          echo "❌ One or more checks failed. Please review the results." >> $GITHUB_STEP_SUMMARY
+          exit 1

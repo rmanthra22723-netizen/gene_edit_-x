@@ -1,0 +1,54 @@
+name: Code Quality
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  eslint:
+    name: ESLint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+        continue-on-error: true
+
+  code-metrics:
+    name: Code Metrics
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install cloc
+        run: sudo apt-get install -y cloc
+
+      - name: Count lines of code
+        run: |
+          echo "## Code Metrics" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          cloc . --by-file-by-lang --md >> $GITHUB_STEP_SUMMARY || true
+
+      - name: Generate detailed metrics
+        run: |
+          echo "### File Statistics" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- HTML files: $(find . -name "*.html" | wc -l)" >> $GITHUB_STEP_SUMMARY
+          echo "- JavaScript files: $(find . -name "*.js" | wc -l)" >> $GITHUB_STEP_SUMMARY
+          echo "- CSS files: $(find . -name "*.css" | wc -l)" >> $GITHUB_STEP_SUMMARY
+          echo "- SVG assets: $(find . -name "*.svg" | wc -l)" >> $GITHUB_STEP_SUMMARY

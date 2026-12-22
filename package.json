@@ -1,0 +1,44 @@
+{
+  "name": "geneeditx",
+  "version": "1.0.0",
+  "description": "CRISPR-Based Editing Tool for Genetic Disorders",
+  "main": "app.js",
+  "scripts": {
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint app.js",
+    "validate": "npm run lint && npm run test"
+  },
+  "keywords": [
+    "genomics",
+    "crispr",
+    "genetic-disorders",
+    "dna-analysis"
+  ],
+  "author": "GeneEditX",
+  "license": "MIT",
+  "devDependencies": {
+    "@babel/core": "^7.23.0",
+    "@babel/preset-env": "^7.23.0",
+    "eslint": "^8.50.0",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "jsdom": "^23.0.0"
+  },
+  "jest": {
+    "testEnvironment": "jsdom",
+    "setupFiles": ["<rootDir>/tests/setup.js"],
+    "collectCoverageFrom": [
+      "app.js",
+      "!node_modules/**"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 70,
+        "functions": 70,
+        "lines": 70,
+        "statements": 70
+      }
+    }
+  }
+}

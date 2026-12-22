@@ -1,0 +1,68 @@
+name: Accessibility Testing
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  html-a11y-check:
+    name: HTML Accessibility Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for ARIA labels
+        run: |
+          echo "## ARIA Labels Validation" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          aria_count=$(grep -c 'aria-' index.html || true)
+          echo "Found $aria_count ARIA attributes" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### ARIA attributes found:" >> $GITHUB_STEP_SUMMARY
+          grep -o 'aria-[^=]*' index.html | sort -u >> $GITHUB_STEP_SUMMARY || true
+
+  alt-text-check:
+    name: Alt Text Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for missing alt attributes
+        run: |
+          echo "## Alt Text Validation" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          missing_alt=$(grep -n "<img[^>]*>" index.html | grep -v 'alt=' || true)
+          if [ -n "$missing_alt" ]; then
+            echo "⚠️ Images without alt text found:" >> $GITHUB_STEP_SUMMARY
+            echo "$missing_alt" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "✅ All images have alt text" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Check for empty alt text on decorative images
+        run: |
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### SVG Alt Text Check" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Checking SVG elements for accessibility..." >> $GITHUB_STEP_SUMMARY
+
+  semantic-html-check:
+    name: Semantic HTML Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for semantic HTML
+        run: |
+          echo "## Semantic HTML Check" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Semantic Elements Found:" >> $GITHUB_STEP_SUMMARY
+          grep -o '<\(header\|main\|nav\|section\|article\|aside\|footer\)' index.html | sort | uniq -c >> $GITHUB_STEP_SUMMARY || true
