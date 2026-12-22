@@ -49,15 +49,18 @@ def device():
     options.app_activity = ".ui.splash.SplashActivity"
     options.full_reset = True
     options.no_reset = False
+    options.set_capability("appium:newCommandTimeout", 600)
+    options.set_capability("appium:uiautomator2ServerInstallTimeout", 120000)
+    options.set_capability("appium:uiautomator2ServerLaunchTimeout", 120000)
     driver = webdriver.Remote(
         os.environ.get("APPIUM_SERVER_URL", "http://127.0.0.1:4723"),
         options=options,
     )
-    driver.implicitly_wait(3)
-    WebDriverWait(driver, 30).until(
-        lambda current: current.find_elements(AppiumBy.ID, f"{APP_ID}:id/btnDemoFill")
-    )
+    driver.implicitly_wait(0)
     try:
+        WebDriverWait(driver, 90).until(
+            lambda current: current.find_elements(AppiumBy.ID, f"{APP_ID}:id/btnDemoFill")
+        )
         yield driver
     finally:
         driver.quit()
@@ -65,20 +68,35 @@ def device():
 
 @pytest.mark.parametrize("case", ANDROID_CASES, ids=lambda case: case["id"])
 def test_supabase_config_rejects_bad_url_or_missing_key(device, case):
+    wait = WebDriverWait(device, 10)
     device.find_element(AppiumBy.ID, f"{APP_ID}:id/btnDemoFill").click()
-    url_input = device.find_element(AppiumBy.ID, f"{APP_ID}:id/etSupabaseUrl")
-    key_input = device.find_element(AppiumBy.ID, f"{APP_ID}:id/etSupabaseKey")
+    url_input = wait.until(
+        lambda current: current.find_element(AppiumBy.ID, f"{APP_ID}:id/etSupabaseUrl")
+    )
+    key_input = wait.until(
+        lambda current: current.find_element(AppiumBy.ID, f"{APP_ID}:id/etSupabaseKey")
+    )
     url_input.clear()
     url_input.send_keys(case["url"])
     key_input.clear()
     device.hide_keyboard()
     device.find_element(AppiumBy.ID, f"{APP_ID}:id/btnTestAndSave").click()
 
-    alert = device.find_element(AppiumBy.ID, f"{APP_ID}:id/tvConfigAlert")
-    if case["id"].startswith("TC-ANDROID-URL-"):
-        assert "valid Supabase URL" in alert.text
-    else:
-        assert "anon or publishable key" in alert.text
+    expected_message = (
+        "valid Supabase URL"
+        if case["id"].startswith("TC-ANDROID-URL-")
+        else "anon or publishable key"
+    )
+    alert = wait.until(
+        lambda current: (
+            element
+            if (element := current.find_element(AppiumBy.ID, f"{APP_ID}:id/tvConfigAlert")).is_displayed()
+            and expected_message in element.text
+            else False
+        )
+    )
+    assert expected_message in alert.text
 
     # URL inputs are deliberately invalid or have no key, so the app must not call a host.
     device.back()
+    wait.until(lambda current: current.find_elements(AppiumBy.ID, f"{APP_ID}:id/btnDemoFill"))
