@@ -20,6 +20,70 @@ function cleanSequence(sequence) {
   return sequence.replace(/>.*$/gm, "").replace(/[^ATCGatcg]/g, "").toUpperCase();
 }
 
+function escapeExportHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function downloadExport(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function getLegacyExportRows(disorder, detail, sequence) {
+  return [
+    ["Field", "Value"],
+    ["Condition", disorder.name],
+    ["Gene", disorder.gene],
+    ["Locus", disorder.locus],
+    ["Mutation", detail.mutation],
+    ["Reference precision", detail.precision],
+    ["Stability estimate", detail.stability],
+    ["Off-target risk", detail.risk],
+    ["Status", detail.status],
+    ["Base count", sequence.length],
+    ["Sequence", sequence],
+  ];
+}
+
+function downloadLegacyExcel(disorder, detail, sequence) {
+  const tableRows = getLegacyExportRows(disorder, detail, sequence).map(row =>
+    `<tr>${row.map((value, index) =>
+      `<${index === 0 ? "th" : "td"}>${escapeExportHtml(value)}</${index === 0 ? "th" : "td"}>`
+    ).join("")}</tr>`
+  ).join("");
+  const workbook = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+table { border-collapse: collapse; font-family: Arial, sans-serif; }
+th, td { border: 1px solid #aab6c1; padding: 8px; text-align: left; }
+th { background: #173b4b; color: white; }
+</style></head><body><h1>HELIX GENOMIC ANALYSIS</h1><table>${tableRows}</table>
+<p>Educational research interface. Confirm findings with qualified genomic professionals.</p></body></html>`;
+  downloadExport("helix-genomic-report.xls", workbook, "application/vnd.ms-excel;charset=utf-8");
+}
+
+function downloadLegacyHtml(disorder, detail, sequence) {
+  const tableRows = getLegacyExportRows(disorder, detail, sequence).slice(1).map(([field, value]) =>
+    `<tr><th scope="row">${escapeExportHtml(field)}</th><td>${escapeExportHtml(value)}</td></tr>`
+  ).join("");
+  const report = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>HELIX Genomic Report</title>
+<style>body{margin:0;background:#eef3f2;color:#173b4b;font-family:Arial,sans-serif}main{max-width:760px;margin:32px auto;background:white;border:1px solid #d7e0df;border-radius:12px;padding:28px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #dde7e5;padding:10px 12px;text-align:left}th{width:32%;background:#f4f8f7}.disclaimer{color:#617084;font-size:13px}</style>
+</head><body><main><h1>HELIX Genomic Analysis</h1><table>${tableRows}</table>
+<p class="disclaimer">Educational research interface. Confirm findings with qualified genomic professionals.</p></main></body></html>`;
+  downloadExport("helix-genomic-report.html", report, "text/html;charset=utf-8");
+}
+
 function detectSequence(sequence) {
   if (sequence.includes("CCTGAGGAGA")) return disorders[0];
   if (sequence.includes("CCTGTGGAGA")) return disorders[1];
@@ -191,7 +255,8 @@ function analyzeSequence() {
       </div>
       <div class="result-actions">
         <button type="button" id="saveResultButton">Save analysis</button>
-        <button type="button" id="downloadResultButton">Export report</button>
+        <button type="button" id="excelResultButton">Excel (.xls)</button>
+        <button type="button" id="htmlResultButton">HTML</button>
       </div>
       </div>
     `;
@@ -207,16 +272,8 @@ function analyzeSequence() {
       document.getElementById("saveResultButton").textContent = "Saved";
     });
 
-    document.getElementById("downloadResultButton").addEventListener("click", () => {
-      const report = `HELIX GENOMIC ANALYSIS\n\nCondition: ${disorder.name}\nGene: ${disorder.gene}\nLocus: ${disorder.locus}\nMutation: ${detail.mutation}\nPrecision: ${detail.precision}\nStability: ${detail.stability}\nOff-target risk: ${detail.risk}\n\nSequence:\n${sequence}\n\nEducational research interface. Confirm findings with qualified genomic professionals.`;
-      const blob = new Blob([report], { type: "text/plain" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "helix-genomic-report.txt";
-      link.click();
-      URL.revokeObjectURL(url);
-    });
+    document.getElementById("excelResultButton").addEventListener("click", () => downloadLegacyExcel(disorder, detail, sequence));
+    document.getElementById("htmlResultButton").addEventListener("click", () => downloadLegacyHtml(disorder, detail, sequence));
 
     button.classList.remove("loading");
     button.querySelector("span:nth-child(2)").textContent = "Analyze sequence";

@@ -75,6 +75,96 @@ function formatTime(isoString) {
   });
 }
 
+function downloadTextFile(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function getAnalysisExportRows(analysis) {
+  return [
+    ["Field", "Value"],
+    ["Analysis ID", analysis.id ?? ""],
+    ["Date", analysis.created_at ?? ""],
+    ["Condition", analysis.disorder_name ?? ""],
+    ["Gene", analysis.gene ?? ""],
+    ["Locus", analysis.locus ?? ""],
+    ["Variant class", analysis.variant_class ?? ""],
+    ["Mutation", analysis.mutation ?? ""],
+    ["Reference precision", analysis.precision ?? ""],
+    ["Stability estimate", analysis.stability ?? ""],
+    ["Off-target risk", analysis.risk ?? ""],
+    ["Status", analysis.status ?? ""],
+    ["Variant detected", analysis.is_variant ? "Yes" : "No"],
+    ["Reference matched", analysis.is_match ? "Yes" : "No"],
+    ["Match start", analysis.match_start ?? ""],
+    ["Match end", analysis.match_end ?? ""],
+    ["Target condition", analysis.target_condition === "auto" ? "Auto detected" : (analysis.target_condition ?? "")],
+    ["Base count", analysis.base_count ?? ""],
+    ["Sequence", analysis.sequence ?? ""],
+  ];
+}
+
+function getAnalysisExportFilename(analysis, extension) {
+  const id = String(analysis.id ?? "result").replace(/[^a-z0-9_-]/gi, "-");
+  return `helix-analysis-${id}.${extension}`;
+}
+
+function downloadAnalysisAsExcel(analysis) {
+  const rows = getAnalysisExportRows(analysis);
+  const tableRows = rows.map(row =>
+    `<tr>${row.map((value, index) =>
+      `<${index === 0 ? "th" : "td"}>${escapeHtml(value)}</${index === 0 ? "th" : "td"}>`
+    ).join("")}</tr>`
+  ).join("");
+  const workbook = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Helix Genomic Analysis</title>
+<style>
+table { border-collapse: collapse; font-family: Arial, sans-serif; }
+th, td { border: 1px solid #aab6c1; padding: 8px; text-align: left; vertical-align: top; }
+th { background: #173b4b; color: #ffffff; }
+tr:nth-child(even) td { background: #edf5f3; }
+</style></head><body>
+<h1>Helix Genomic Analysis</h1>
+<table>${tableRows}</table>
+<p>Educational research interface. Confirm findings with qualified genomic professionals.</p>
+</body></html>`;
+  downloadTextFile(getAnalysisExportFilename(analysis, "xls"), workbook, "application/vnd.ms-excel;charset=utf-8");
+  showToast("Excel report downloaded.");
+}
+
+function downloadAnalysisAsHtml(analysis) {
+  const rows = getAnalysisExportRows(analysis).slice(1);
+  const tableRows = rows.map(([field, value]) =>
+    `<tr><th scope="row">${escapeHtml(field)}</th><td>${escapeHtml(value)}</td></tr>`
+  ).join("");
+  const report = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Helix Genomic Analysis - ${escapeHtml(analysis.disorder_name ?? "Result")}</title>
+<style>
+body { margin: 0; background: #eef3f2; color: #173b4b; font-family: Arial, sans-serif; }
+main { max-width: 760px; margin: 32px auto; background: white; border: 1px solid #d7e0df; border-radius: 12px; padding: 28px; }
+h1 { margin-top: 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border-bottom: 1px solid #dde7e5; padding: 10px 12px; text-align: left; vertical-align: top; }
+th { width: 32%; background: #f4f8f7; }
+.disclaimer { margin-top: 24px; color: #617084; font-size: 13px; }
+</style></head><body><main>
+<h1>Helix Genomic Analysis</h1>
+<table>${tableRows}</table>
+<p class="disclaimer">Educational research interface. Confirm findings with qualified genomic professionals.</p>
+</main></body></html>`;
+  downloadTextFile(getAnalysisExportFilename(analysis, "html"), report, "text/html;charset=utf-8");
+  showToast("HTML report downloaded.");
+}
+
 function validatePassword(password) {
   if (!password || password.length < 8) {
     return "Password must be at least 8 characters long.";
@@ -654,7 +744,8 @@ function renderAnalysisResult(analysis) {
       </div>
       <div class="result-actions">
         <button type="button" id="copySummaryButton">Synced to Supabase ✓</button>
-        <button type="button" id="downloadResultButton">Export report</button>
+        <button type="button" id="excelExportButton">Excel (.xls)</button>
+        <button type="button" id="htmlExportButton">HTML</button>
       </div>
     </div>
   `;
@@ -665,34 +756,8 @@ function renderAnalysisResult(analysis) {
     showToast("Result summary copied. Saved in Supabase.");
   });
 
-  document.getElementById("downloadResultButton").addEventListener("click", () => {
-    const report = [
-      "HELIX GENOMIC ANALYSIS (SUPABASE)",
-      `Analysis ID: #${analysis.id}`,
-      `Date: ${analysis.created_at}`,
-      "",
-      `Condition: ${analysis.disorder_name}`,
-      `Gene: ${analysis.gene}`,
-      `Locus: ${analysis.locus}`,
-      `Mutation: ${analysis.mutation}`,
-      `Precision: ${analysis.precision}`,
-      `Stability: ${analysis.stability}`,
-      `Off-target risk: ${analysis.risk}`,
-      `Status: ${analysis.status}`,
-      "",
-      "Sequence:",
-      analysis.sequence,
-      "",
-      "Educational research interface. Confirm findings with qualified genomic professionals.",
-    ].join("\n");
-    const blob = new Blob([report], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `helix-report-${analysis.id}.txt`;
-    link.click();
-    URL.revokeObjectURL(url);
-  });
+  document.getElementById("excelExportButton").addEventListener("click", () => downloadAnalysisAsExcel(analysis));
+  document.getElementById("htmlExportButton").addEventListener("click", () => downloadAnalysisAsHtml(analysis));
 }
 
 function switchView(viewName) {
