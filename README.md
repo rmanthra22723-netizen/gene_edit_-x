@@ -76,6 +76,6 @@ Both applications clearly indicate the active Supabase backend:
 
 ## 5. Automated Testing
 
-The GitHub Actions workflow runs Selenium, Appium, local Flask backend security tests, and k6 load tests. Each suite has at least 300 named test cases. On the workflow run page, download the artifacts named `selenium-results`, `appium-results`, `backend-security-results`, and `k6-load-results`.
+The GitHub Actions workflow runs Selenium, Appium, local Flask backend security tests, and k6 load tests. Each suite has at least 300 named test cases. On the workflow run page, download the artifacts named `selenium-results`, `analysis-report-samples`, `appium-results`, `backend-security-results`, and `k6-load-results`. `analysis-report-samples` contains demo Excel and HTML reports created from the app's own export buttons; it does not contain user-submitted sequences.
 
 The backend tests use a temporary local SQLite database. k6 targets only the local test server, and the Android CI build uses a fake, unreachable Supabase URL with no key so the UI tests cannot contact the configured project. See [`tests/README.md`](tests/README.md) for suite details.

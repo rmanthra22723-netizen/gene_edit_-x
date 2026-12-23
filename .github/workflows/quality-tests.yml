@@ -23,6 +23,8 @@ jobs:
       - name: Install test dependencies
         run: python -m pip install -r tests/requirements.txt
       - name: Run Selenium suite
+        env:
+          HELIX_REPORT_OUTPUT_DIR: reports/analysis-exports
         run: |
           mkdir -p reports
           pytest -q tests/selenium --junitxml=reports/selenium-junit.xml
@@ -31,6 +33,13 @@ jobs:
         with:
           name: selenium-results
           path: reports/selenium-junit.xml
+          if-no-files-found: warn
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: analysis-report-samples
+          path: reports/analysis-exports/
           if-no-files-found: warn
           retention-days: 30
 
